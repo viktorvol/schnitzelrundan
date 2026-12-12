@@ -9,6 +9,9 @@ export const DEFAULT_CHARACTERS: Character[] = [
   { id: 'arga', name: 'Arga Schnitzaren', title: 'Självscannare', who: 'Viktor Larsson', emoji: '😤' },
   { id: 'schnitte', name: 'Schnitte Schnitzon', title: 'På Spåret-vinnare', who: 'Arvid Henriksson', emoji: '🚂' },
   { id: 'josef', name: 'Josef Schnitzl', title: 'Familjefar', who: 'Daniel Granath', emoji: '👨‍👧‍👦' },
+  { id: 'zlatan', name: 'Zlatan Ibrahimoschnitz', title: 'Fotbollsgud', who: 'Oskar Lindström', emoji: '⚽' },
+  { id: 'richard', name: 'Richard Schnixon', title: 'Före detta president', who: 'Albin Swartz Håkansson', emoji: '🎙️' },
+  { id: 'gottfried', name: 'Gottfried Liebschnitz', title: 'Matematiker', who: 'Oscar Olsson', emoji: '🧮' },
 ];
 
 export const characters = (cfg: Config | null): Character[] =>
