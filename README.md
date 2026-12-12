@@ -4,7 +4,7 @@ Mobilwebbapp där kompisgänget betygsätter fem schnitzelställen under en kvä
 
 - Kompisar öppnar länken och loggas in anonymt – inget konto behövs.
 - Arrangören öppnar `/#admin` och loggar in med Google.
-- Vite + TypeScript, Firebase Firestore (realtid) + Authentication, Firebase Hosting.
+- Vite + TypeScript, Firebase Firestore (realtid) + Authentication. Sidan ligger på GitHub Pages: <https://viktorvol.github.io/schnitzelrundan/> (admin: `…/schnitzelrundan/#admin`).
 
 Bygginstruktion och facit: [CLAUDE.md](CLAUDE.md) och [reference/prototype.html](reference/prototype.html).
 
@@ -35,26 +35,28 @@ npm run test:rules       # säkerhetsreglerna mot emulatorn
 5. Kopiera `.env.example` till `.env` och fyll i värdena + `VITE_ADMIN_EMAIL` (arrangörens Google-e-post).
 6. Seed: antingen `npm run seed` (kräver `gcloud auth application-default login`), eller öppna `/#admin` efter första deployen och klicka **Skapa kvällen**.
 
-Hosting-domänerna `<projekt>.web.app` och `<projekt>.firebaseapp.com` ligger redan under *Authentication → Settings → Authorized domains*. Lägg till en egen domän där om du använder en.
+7. **Authentication → Settings → Authorized domains** → lägg till `viktorvol.github.io` (annars fungerar inte Google-inloggningen på GitHub Pages).
+8. **Firestore Database → Rules** → klistra in innehållet i `firestore.rules` och byt `__ADMIN_EMAIL__` mot arrangörens e-post (eller låt workflowen göra det, se nedan).
 
 ## Deploy via GitHub Actions
 
-Workflowen `.github/workflows/deploy.yml` kör tester, bygger och deployar hosting + Firestore-regler vid push till `main`.
+Workflowen `.github/workflows/deploy.yml` kör tester, bygger och lägger ut sidan på **GitHub Pages** vid varje push till `main` (Settings → Pages → Source: *GitHub Actions*).
 
-**Repo → Settings → Secrets and variables → Actions:**
+**Repo → Settings → Secrets and variables → Actions → Variables:**
 
-| Typ | Namn | Värde |
-|---|---|---|
-| Variable | `VITE_FIREBASE_API_KEY` | från webbappens config |
-| Variable | `VITE_FIREBASE_AUTH_DOMAIN` | `<projekt>.firebaseapp.com` |
-| Variable | `VITE_FIREBASE_PROJECT_ID` | projekt-ID |
-| Variable | `VITE_FIREBASE_APP_ID` | från webbappens config |
-| Variable | `VITE_ADMIN_EMAIL` | arrangörens Google-e-post |
-| Secret | `FIREBASE_SERVICE_ACCOUNT` | hela JSON-nyckeln för ett service account (se nedan) |
+| Namn | Värde |
+|---|---|
+| `VITE_FIREBASE_API_KEY` | från webbappens config |
+| `VITE_FIREBASE_AUTH_DOMAIN` | `<projekt>.firebaseapp.com` |
+| `VITE_FIREBASE_PROJECT_ID` | projekt-ID |
+| `VITE_FIREBASE_APP_ID` | från webbappens config |
+| `VITE_ADMIN_EMAIL` | arrangörens Google-e-post |
 
-Service account: Google Cloud Console → IAM → Service Accounts → skapa ett konto med rollerna **Firebase Hosting Admin**, **Firebase Rules Admin**, **Service Usage Consumer** och **Service Account User** → Keys → Add key → JSON. Klistra in innehållet som secret. **Committa aldrig nyckelfilen.**
+Värdena är inte hemliga (de syns ändå i den publicerade sidan), så de ligger som *variables*, inte *secrets*.
 
-Manuell deploy från datorn: `npx firebase login`, `npx firebase use --add`, sedan `npm run deploy`.
+**Valfritt – deploya Firestore-reglerna automatiskt:** lägg till secret `FIREBASE_SERVICE_ACCOUNT` med JSON-nyckeln för ett service account (Google Cloud Console → IAM → Service Accounts, rollerna **Firebase Rules Admin** och **Service Usage Consumer** → Keys → Add key → JSON). Utan den hoppas regelsteget över och du klistrar in reglerna i konsolen själv. **Committa aldrig nyckelfilen.**
+
+Alternativ hosting: `firebase.json` är fortfarande uppsatt för Firebase Hosting (`npx firebase login`, `npx firebase use --add`, `npm run deploy`).
 
 ## Under kvällen
 
