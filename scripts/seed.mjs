@@ -14,5 +14,5 @@ initializeApp(emu ? { projectId } : { projectId, credential: applicationDefault(
 const ref = getFirestore().doc('config/event');
 const snap = await ref.get();
 if (snap.exists) { console.log('config/event finns redan:', snap.data()); process.exit(0); }
-await ref.set({ restaurants: [1, 2, 3, 4, 5].map(i => `Restaurang ${i}`), stage: 0, judges: 0 });
+await ref.set({ restaurants: [1, 2, 3, 4, 5].map(i => `Restaurang ${i}`), stage: 0 });
 console.log('config/event skapad i', projectId);

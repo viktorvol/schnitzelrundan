@@ -37,7 +37,7 @@
   <p id="status">Ansluter…</p>
   <nav class="stops v-vote" id="stops" aria-label="Restauranger"></nav>
 
-  <section class="rate v-vote" id="rate" aria-live="polite"></section>
+  <section class="rate v-vote hide" id="rate" aria-live="polite"></section>
 
   <section class="owner hide" id="authbox">
     <h3>Arrangör</h3>
@@ -54,11 +54,10 @@
   <section class="owner hide" id="owner">
     <h3>Restaurangerna</h3>
     <div class="names" id="names"></div>
-    <div class="row"><label for="jn" style="display:inline;font-size:15px;color:#f6e9d4">Antal domare i kväll</label><input id="jn" type="number" min="0" max="50" inputmode="numeric" style="width:90px"></div>
     <p id="ostat" class="ohint"></p>
     <div class="row"><button class="btn big" id="start">Starta Wrapped för alla nu</button><button class="btn" id="stopw">Stäng Wrapped</button><button class="btn" id="autow">Tillbaka till automatiskt</button></div>
     <div class="row"><button class="btn" id="simb">Förhandsvisa med simulerade betyg</button></div>
-    <p class="ohint">Wrapped öppnas automatiskt för alla när alla domare har betygsatt alla ställen (minst så många som du anger ovan). Du kan också starta det direkt. Var och en bläddrar själv – sista kortet avslöjar topplistan från sista plats till vinnaren.</p>
+    <p class="ohint">Wrapped öppnas automatiskt för alla när alla domare har betygsatt alla ställen. Alla som skriver in sitt namn räknas som domare (minst 2). Du kan också starta det direkt. Var och en bläddrar själv – sista kortet avslöjar topplistan från sista plats till vinnaren.</p>
   </section>
 
   <section class="judges" id="jsec">

@@ -60,7 +60,7 @@ Alternativ hosting: `firebase.json` är fortfarande uppsatt för Firebase Hostin
 
 ## Under kvällen
 
-- Admin sätter "Antal domare i kväll". Wrapped öppnas automatiskt hos alla när så många domare har gjort klart (minst 2).
+- Alla som skriver in sitt namn (eller betygsätter något) räknas som domare. Wrapped öppnas automatiskt hos alla när samtliga domare är klara (minst 2). Den som bara skrivit sitt namn räknas alltså också – kommer någon sent kan de hoppa över de ställen de missat.
 - "Starta Wrapped för alla nu" tvingar fram prisutdelningen; "Stäng Wrapped" och "Tillbaka till automatiskt" finns också.
 - "✎ Byt namn" på betygskortet byter namn på ett stopp mitt i kvällen. Betygen ligger kvar.
 - "Förhandsvisa med simulerade betyg" visar Wrapped med påhittad data – bara hos admin, inget skrivs till databasen.

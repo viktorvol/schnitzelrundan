@@ -47,7 +47,6 @@ Firebase-webbconfigen (apiKey m.m.) är inte hemlig, men lägg den i `.env` änd
 config/event
   restaurants: string[5]     namn på stopp 1–5, default "Restaurang 1".."Restaurang 5"
   stage: number              0 = automatiskt, 1 = Wrapped tvingat öppet, -1 = tvingat stängt
-  judges: number             förväntat antal domare (0 = okänt)
 
 votes/{uid}                  ett dokument per domare, uid = Firebase auth uid
   nick: string               självvalt namn, max 24 tecken
@@ -132,7 +131,6 @@ Ett reglage räknas som **ej ifyllt** tills användaren har rört det. Visa det 
 ### Admin (`#admin`, Google-inloggad med admin-e-post)
 - Samma röstvy + en mörk panel längst ner:
   - Namnfält för de 5 restaurangerna (sparas vid `change`).
-  - "Antal domare i kväll" (sifferfält → `config.judges`).
   - Status: "X av Y domare klara · <läge>".
   - Knappar: "Starta Wrapped för alla nu" (`stage=1`), "Stäng Wrapped" (`stage=-1`), "Tillbaka till automatiskt" (`stage=0`). Visa bara de som är relevanta.
   - "Förhandsvisa med simulerade betyg" (se nedan).
@@ -142,7 +140,7 @@ Ett reglage räknas som **ej ifyllt** tills användaren har rört det. Visa det 
 ### När Wrapped öppnas
 - **Domare** = dokument i `votes` med `nick` eller minst ett värde.
 - **Klar domare** = alla 5 stopp är antingen fullt ifyllda eller `skip`.
-- `open = stage > 0 || (stage == 0 && antalDomare >= max(judges, 2) && alla domare klara)`.
+- `open = stage > 0 || (stage == 0 && antalDomare >= 2 && alla domare klara)`. Antalet domare är dynamiskt: alla som angett namn eller betyg räknas (inget fält för förväntat antal).
 - När `open` blir sant öppnas Wrapped i helskärm hos alla samtidigt (realtid), på kort 1. Stänger man med ✕ visas en flytande knapp "🏆 Se Schnitzel Wrapped".
 
 ## 7. Wrapped
@@ -202,7 +200,7 @@ Knappen "Förhandsvisa med simulerade betyg" öppnar Wrapped med påhittad data 
 - [ ] En kompis kan inte skriva i någon annans `votes`-dokument eller i `config` (testa i emulatorn).
 - [ ] Admin byter namn på stopp 3 mitt i kvällen, och det nya namnet syns direkt hos alla som har låst upp stoppet.
 - [ ] När sista domaren blir klar öppnas Wrapped på alla öppna telefoner inom någon sekund.
-- [ ] Med `judges=6` och 4 klara domare öppnas det inte automatiskt. "Starta Wrapped för alla nu" öppnar det ändå.
+- [ ] Med 5 domare (alla har skrivit namn) och 4 klara öppnas det inte automatiskt. "Starta Wrapped för alla nu" öppnar det ändå.
 - [ ] Sista kortet avslöjar platserna i ordningen 5, 4, 3, 2 och sist 1 med konfetti.
 - [ ] Simuleringen syns bara hos admin och skriver inget till Firestore.
 - [ ] Fungerar på iPhone Safari och Android Chrome i 360 px bredd, i ljust och mörkt läge.

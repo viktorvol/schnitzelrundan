@@ -67,6 +67,7 @@ function ctrl(p: Param) {
 }
 
 function renderRate() {
+  $('rate').classList.toggle('hide', !names().length);
   if (!names().length) { $('rate').innerHTML = ''; return; }
   const sk = !!mine.s['r' + sel]?.skip;
   const key = [sel, locked(), names()[sel], sk, renaming, isOwner].join('|');
@@ -137,19 +138,17 @@ function renderOwner() {
   const box = $('names');
   if (!box.contains(document.activeElement))
     box.innerHTML = names().map((n, i) => `<div><label for="n${i}">Stopp ${i + 1}</label><input id="n${i}" data-i="${i}" value="${esc(n)}" maxlength="40"></div>`).join('');
-  const jn = $<HTMLInputElement>('jn');
-  if (document.activeElement !== jn) jn.value = cfg.judges ? String(cfg.judges) : '';
   const n = names().length || STOPS;
   const st = cfg.stage > 0 ? 'Wrapped är öppet för alla' : cfg.stage < 0 ? 'Wrapped är stängt'
-    : allDone(cfg, votes, n) ? 'Alla klara – Wrapped visas' : 'Automatiskt: Wrapped öppnas när alla är klara';
-  $('ostat').textContent = `${doneCount(votes, n)} av ${Math.max(judgeList(votes).length, cfg.judges || 0)} domare klara · ${st}`;
+    : allDone(votes, n) ? 'Alla klara – Wrapped visas' : 'Automatiskt: Wrapped öppnas när alla är klara';
+  $('ostat').textContent = `${doneCount(votes, n)} av ${judgeList(votes).length} domare klara · ${st}`;
   $('start').classList.toggle('hide', cfg.stage > 0);
   $('stopw').classList.toggle('hide', !isOpen());
   $('autow').classList.toggle('hide', !cfg.stage);
 }
 
 function render() {
-  if (!cfg) { renderJudges(); return; }
+  if (!cfg) { $('rate').classList.add('hide'); $('stops').innerHTML = ''; renderJudges(); return; }
   if (sel >= names().length) sel = 0;
   if (sel > unl()) sel = unl();
   renderStops(); renderRate(); renderJudges(); renderOwner(); renderCer();
@@ -274,7 +273,6 @@ $('names').addEventListener('change', e => {
   const a = [...names()]; a[+t.dataset.i] = t.value.trim() || `Restaurang ${+t.dataset.i + 1}`;
   setCfg({ restaurants: a });
 });
-$('jn').addEventListener('change', e => { const n = Math.round(+(e.target as HTMLInputElement).value); setCfg({ judges: n > 0 ? Math.min(n, 50) : 0 }); });
 $('start').addEventListener('click', () => setCfg({ stage: 1 }));
 $('stopw').addEventListener('click', () => setCfg({ stage: -1 }));
 $('autow').addEventListener('click', () => setCfg({ stage: 0 }));

@@ -11,7 +11,7 @@ const full = (over: Partial<Record<string, number>> = {}): Rating => {
   return { ...r, ...over };
 };
 const allStops = (r: Rating): Vote['s'] => Object.fromEntries([0, 1, 2, 3, 4].map(i => ['r' + i, r]));
-const cfg = (c: Partial<Config> = {}): Config => ({ restaurants: ['A', 'B', 'C', 'D', 'E'], stage: 0, judges: 0, ...c });
+const cfg = (c: Partial<Config> = {}): Config => ({ restaurants: ['A', 'B', 'C', 'D', 'E'], stage: 0, ...c });
 
 describe('kategorier', () => {
   it('har 13 kategorier varav 12 poänggivande', () => {
@@ -101,16 +101,17 @@ describe('öppningslogik', () => {
     expect(isJudge({ s: {} })).toBe(false);
   });
   it('stängt utan config', () => expect(isOpen(null, { a: doneV, b: doneV })).toBe(false));
-  it('minst 2 domare även om judges=0', () => {
+  it('minst 2 domare', () => {
     expect(isOpen(cfg(), { a: doneV })).toBe(false);
     expect(isOpen(cfg(), { a: doneV, b: doneV })).toBe(true);
   });
   it('alla domare måste vara klara', () => expect(isOpen(cfg(), { a: doneV, b: half })).toBe(false));
-  it('judges=6 och 4 klara: inte öppet; stage=1 öppnar', () => {
-    const v = { a: doneV, b: doneV, c: doneV, d: doneV };
+  it('alla som angett namn räknas: 4 klara + 1 med bara namn är inte öppet; stage=1 öppnar', () => {
+    const v = { a: doneV, b: doneV, c: doneV, d: doneV, e: { nick: 'Sen' } };
     expect(doneCount(v)).toBe(4);
-    expect(isOpen(cfg({ judges: 6 }), v)).toBe(false);
-    expect(isOpen(cfg({ judges: 6, stage: 1 }), v)).toBe(true);
+    expect(isOpen(cfg(), v)).toBe(false);
+    expect(isOpen(cfg({ stage: 1 }), v)).toBe(true);
+    expect(isOpen(cfg(), { a: doneV, b: doneV, c: doneV, d: doneV })).toBe(true);
   });
   it('stage=-1 håller stängt', () => expect(isOpen(cfg({ stage: -1 }), { a: doneV, b: doneV })).toBe(false));
   it('överhoppade stopp räknas som klara', () => {

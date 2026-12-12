@@ -6,7 +6,7 @@ export interface Group { g: string; w: string; ps: Param[] }
 export type Rating = { skip?: boolean } & { [k: string]: number | boolean | undefined };
 export interface Vote { nick?: string; u?: number; s?: Record<string, Rating> }
 export type Votes = Record<string, Vote>;
-export interface Config { restaurants: string[]; stage: number; judges: number }
+export interface Config { restaurants: string[]; stage: number }
 
 type ParamDef = { k: string; n: string; t?: Kind; d?: string };
 const DEF: { g: string; w: string; ps: ParamDef[] }[] = [
@@ -27,7 +27,7 @@ export const P: Param[] = G.flatMap(g => g.ps);
 /** De 12 poänggivande kategorierna (allt utom pris). */
 export const SC: Param[] = P.filter(p => p.t !== 'kr');
 export const STOPS = 5;
-export const DEFAULT_CONFIG: Config = { restaurants: [1, 2, 3, 4, 5].map(i => `Restaurang ${i}`), stage: 0, judges: 0 };
+export const DEFAULT_CONFIG: Config = { restaurants: [1, 2, 3, 4, 5].map(i => `Restaurang ${i}`), stage: 0 };
 
 export const ok = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 export const avg = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
@@ -66,16 +66,18 @@ export const isJudge = (v: Vote | undefined) => !!v && (!!v.nick || hasVote(v));
 export const judgeList = (votes: Votes) => Object.values(votes).filter(isJudge);
 export const isJudgeDone = (v: Vote, n = STOPS) => Array.from({ length: n }, (_, i) => i).every(i => done(v, i));
 export const doneCount = (votes: Votes, n = STOPS) => judgeList(votes).filter(v => isJudgeDone(v, n)).length;
-export const needJudges = (cfg: Config | null) => Math.max(cfg?.judges || 0, 2);
-export function allDone(cfg: Config | null, votes: Votes, n = STOPS): boolean {
+/** Minst så här många domare krävs innan Wrapped kan öppnas automatiskt. */
+export const MIN_JUDGES = 2;
+/** Alla som har angett namn eller betyg är domare – antalet är dynamiskt. */
+export function allDone(votes: Votes, n = STOPS): boolean {
   const J = judgeList(votes);
-  return J.length >= needJudges(cfg) && J.every(v => isJudgeDone(v, n));
+  return J.length >= MIN_JUDGES && J.every(v => isJudgeDone(v, n));
 }
-/** open = stage > 0 || (stage == 0 && antalDomare >= max(judges, 2) && alla domare klara) */
+/** open = stage > 0 || (stage == 0 && antalDomare >= 2 && alla domare klara) */
 export function isOpen(cfg: Config | null, votes: Votes, n = STOPS): boolean {
   if (!cfg) return false;
   const stage = cfg.stage || 0;
-  return stage > 0 || (stage === 0 && allDone(cfg, votes, n));
+  return stage > 0 || (stage === 0 && allDone(votes, n));
 }
 
 /** En domares poäng (0–100) för ett ställe, eller null. */
