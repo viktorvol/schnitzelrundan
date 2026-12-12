@@ -62,14 +62,16 @@ export function done(v: Vote | undefined, i: number): boolean {
 }
 export const filled = (r: Rating) => P.filter(p => ok(r[p.k])).length;
 export const hasVote = (v: Vote | undefined) => Object.values(v?.s ?? {}).some(r => P.some(p => ok(r?.[p.k])));
-/** Domare = dokument med namn eller minst ett värde. */
-export const isJudge = (v: Vote | undefined) => !!v && (!!v.nick || hasVote(v));
+/** Domare = den som har gett minst ett betyg. Att bara ha valt karaktär räcker inte. */
+export const isJudge = (v: Vote | undefined) => !!v && hasVote(v);
+/** Syns i domarpanelen: har valt karaktär/namn eller gett betyg. */
+export const isPresent = (v: Vote | undefined) => !!v && (!!v.nick || hasVote(v));
 export const judgeList = (votes: Votes) => Object.values(votes).filter(isJudge);
 export const isJudgeDone = (v: Vote, n = STOPS) => Array.from({ length: n }, (_, i) => i).every(i => done(v, i));
 export const doneCount = (votes: Votes, n = STOPS) => judgeList(votes).filter(v => isJudgeDone(v, n)).length;
 /** Minst så här många domare krävs innan Wrapped kan öppnas automatiskt. */
 export const MIN_JUDGES = 2;
-/** Alla som har angett namn eller betyg är domare – antalet är dynamiskt. */
+/** Alla som har gett betyg är domare – antalet är dynamiskt. */
 export function allDone(votes: Votes, n = STOPS): boolean {
   const J = judgeList(votes);
   return J.length >= MIN_JUDGES && J.every(v => isJudgeDone(v, n));

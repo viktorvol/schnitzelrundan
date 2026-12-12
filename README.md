@@ -60,10 +60,10 @@ Alternativ hosting: `firebase.json` är fortfarande uppsatt för Firebase Hostin
 
 ## Under kvällen
 
-- Alla som väljer en karaktär (eller betygsätter något) räknas som domare. Karaktärerna ändras, läggs till och tas bort i adminpanelen (sparas i `config/event.characters`); standardlistan finns i `src/characters.ts`. Gamla/testdomare tas bort med ✕ i domarpanelen (bara admin).
+- Bara de som har gett minst ett betyg räknas som domare (att bara välja karaktär räcker inte). Karaktärerna ändras, läggs till och tas bort i adminpanelen (sparas i `config/event.characters`); standardlistan finns i `src/characters.ts`. Gamla/testdomare tas bort med ✕ i domarpanelen (bara admin).
 - Wrapped öppnas automatiskt hos alla när samtliga domare är klara (minst 2). Den som bara skrivit sitt namn räknas alltså också – kommer någon sent kan de hoppa över de ställen de missat.
 - "Starta Wrapped för alla nu" tvingar fram prisutdelningen; "Stäng Wrapped" och "Tillbaka till automatiskt" finns också.
 - "✎ Byt namn" på betygskortet byter namn på ett stopp mitt i kvällen. Betygen ligger kvar.
 - "Förhandsvisa med simulerade betyg" visar Wrapped med påhittad data – bara hos admin, inget skrivs till databasen.
 - Logga in som arrangör **innan** du börjar rösta, annars hamnar dina första betyg på en anonym användare.
-- Ny kväll: töm `votes` i Firestore-konsolen och sätt `stage` till 0.
+- Ny kväll: tryck **Rensa alla svar** i adminpanelen. Alla betyg och karaktärsval tas bort (även dina) och Wrapped går tillbaka till automatiskt läge. Öppna telefoner nollställs direkt.

@@ -140,6 +140,7 @@ input{font:inherit;font-size:16px;color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700}
 .btn.big{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.danger{color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f2c6c2,#5a2622);background:transparent}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .names label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}

@@ -2,7 +2,7 @@
 import './style.css';
 import type { User } from 'firebase/auth';
 import {
-  G, P, SC, STOPS, DEFAULT_CONFIG, ok, avg, norm, unit, done, filled, isJudge, judgeList, doneCount,
+  G, P, SC, STOPS, DEFAULT_CONFIG, ok, avg, norm, unit, done, filled, isPresent, judgeList, doneCount,
   allDone, isOpen as openFor, type Config, type Rating, type Votes, type Param, type Character,
 } from './model';
 import { characters, charOf, displayName, avatar, newCharId } from './characters';
@@ -171,7 +171,7 @@ function renderJudges() {
   const all: Votes = { ...votes };
   if (me && mineLoaded) all[me] = { nick: mine.nick, s: mine.s, u: mine.u };
   const n = names().length || STOPS, C = chars(), canDel = isOwner && admin();
-  const list = Object.entries(all).filter(([, v]) => isJudge(v));
+  const list = Object.entries(all).filter(([, v]) => isPresent(v));
   $('judges').innerHTML = list.length
     ? list.map(([id, v]) => {
       const c = Array.from({ length: n }, (_, i) => i).filter(i => done(v, i)).length;
@@ -279,8 +279,16 @@ function listen() {
   db.collection('votes').onSnapshot(s => {
     votes = {};
     for (const d of s.docs) votes[d.id] = d.data();
+    // Arrangören har rensat alla svar: nollställ även det lokala, så inget gammalt sparas tillbaka.
+    if (me && mineLoaded && s.removed.includes(me)) resetMine();
     render();
   }, e => status('Kunde inte läsa betyg: ' + errMsg(e)));
+}
+
+function resetMine() {
+  clearTimeout(saveT); dirty = false;
+  mine = { nick: '', s: {}, u: 0 };
+  sel = 0; rateKey = ''; renaming = false; picking = false;
 }
 
 /* ---------- händelser ---------- */
@@ -371,6 +379,19 @@ $('start').addEventListener('click', () => setCfg({ stage: 1 }));
 $('stopw').addEventListener('click', () => setCfg({ stage: -1 }));
 $('autow').addEventListener('click', () => setCfg({ stage: 0 }));
 $('simb').addEventListener('click', () => { if (isOwner) simulate(); });
+$('clearall').addEventListener('click', async () => {
+  if (!isOwner) return;
+  const ids = Object.keys(votes);
+  if (!ids.length) { status('Det finns inga svar att rensa.'); return; }
+  if (!confirm(`Ta bort alla svar (${ids.length} st), även dina? Alla får välja karaktär igen. Det går inte att ångra.`)) return;
+  try {
+    await Promise.all(ids.map(id => db.doc('votes/' + id).delete()));
+    await setCfg({ stage: 0 });
+    resetMine(); render();
+    status('Alla svar är rensade.');
+    setTimeout(() => { if ($('status').textContent === 'Alla svar är rensade.') status(''); }, 4000);
+  } catch (e) { status('Kunde inte rensa: ' + errMsg(e)); }
+});
 $('mkcfg').addEventListener('click', async () => {
   try { await db.doc('config/event').set({ ...DEFAULT_CONFIG }); } catch (e) { status('Kunde inte skapa: ' + errMsg(e)); }
 });

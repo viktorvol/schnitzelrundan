@@ -70,11 +70,14 @@ export async function signInGoogle() {
 export const signOut = () => fbSignOut(auth);
 
 // ---- db-adapter ----
-export interface Snap { docs: { id: string; data: () => DocumentData }[]; fromCache: boolean }
+export interface Snap { docs: { id: string; data: () => DocumentData }[]; fromCache: boolean; removed: string[] }
 export const db = {
   collection: (path: string) => ({
     onSnapshot: (next: (s: Snap) => void, err: (e: Error) => void) =>
-      onSnapshot(fsCollection(fs, path), s => next({ docs: s.docs, fromCache: s.metadata.fromCache }), err),
+      onSnapshot(fsCollection(fs, path), s => next({
+        docs: s.docs, fromCache: s.metadata.fromCache,
+        removed: s.docChanges().filter(c => c.type === 'removed').map(c => c.doc.id),
+      }), err),
   }),
   doc: (path: string) => {
     const ref = fsDoc(fs, path);

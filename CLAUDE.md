@@ -138,7 +138,7 @@ Ett reglage räknas som **ej ifyllt** tills användaren har rört det. Visa det 
 - Om någon som inte är admin öppnar `#admin` visas vanliga röstvyn utan panel.
 
 ### När Wrapped öppnas
-- **Domare** = dokument i `votes` med `nick` eller minst ett värde.
+- **Domare** = dokument i `votes` med minst ett värde (bara vald karaktär räknas inte).
 - **Klar domare** = alla 5 stopp är antingen fullt ifyllda eller `skip`.
 - `open = stage > 0 || (stage == 0 && antalDomare >= 2 && alla domare klara)`. Antalet domare är dynamiskt: alla som angett namn eller betyg räknas (inget fält för förväntat antal).
 - När `open` blir sant öppnas Wrapped i helskärm hos alla samtidigt (realtid), på kort 1. Stänger man med ✕ visas en flytande knapp "🏆 Se Schnitzel Wrapped".

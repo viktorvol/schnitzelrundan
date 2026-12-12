@@ -95,8 +95,9 @@ describe('done()', () => {
 describe('öppningslogik', () => {
   const doneV: Vote = { nick: 'x', s: allStops(full()) };
   const half: Vote = { nick: 'y', s: { r0: full() } };
-  it('domare = namn eller värde', () => {
-    expect(isJudge({ nick: 'a' })).toBe(true);
+  it('domare = den som gett minst ett betyg', () => {
+    expect(isJudge({ nick: 'a' })).toBe(false);
+    expect(isJudge({ nick: 'a', s: { r0: { skip: true } } })).toBe(false);
     expect(isJudge({ s: { r0: { smak: 2 } } })).toBe(true);
     expect(isJudge({ s: {} })).toBe(false);
   });
@@ -106,12 +107,13 @@ describe('öppningslogik', () => {
     expect(isOpen(cfg(), { a: doneV, b: doneV })).toBe(true);
   });
   it('alla domare måste vara klara', () => expect(isOpen(cfg(), { a: doneV, b: half })).toBe(false));
-  it('alla som angett namn räknas: 4 klara + 1 med bara namn är inte öppet; stage=1 öppnar', () => {
-    const v = { a: doneV, b: doneV, c: doneV, d: doneV, e: { nick: 'Sen' } };
+  it('bara de som gett betyg räknas: 4 klara + 1 halvklar är inte öppet; stage=1 öppnar', () => {
+    const v = { a: doneV, b: doneV, c: doneV, d: doneV, e: half };
     expect(doneCount(v)).toBe(4);
     expect(isOpen(cfg(), v)).toBe(false);
     expect(isOpen(cfg({ stage: 1 }), v)).toBe(true);
-    expect(isOpen(cfg(), { a: doneV, b: doneV, c: doneV, d: doneV })).toBe(true);
+    // Den som bara valt karaktär blockerar inte
+    expect(isOpen(cfg(), { a: doneV, b: doneV, c: doneV, d: doneV, e: { nick: 'Sen' } })).toBe(true);
   });
   it('stage=-1 håller stängt', () => expect(isOpen(cfg({ stage: -1 }), { a: doneV, b: doneV })).toBe(false));
   it('överhoppade stopp räknas som klara', () => {
