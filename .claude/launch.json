@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app (emulator)",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:emu", "--", "--port", "5173", "--strictPort"],
+      "port": 5173
+    },
+    {
+      "name": "app 2 (emulator)",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:emu", "--", "--port", "5174", "--strictPort", "--bypass-lock"],
+      "port": 5174
+    }
+  ]
+}

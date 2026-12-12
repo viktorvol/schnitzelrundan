@@ -13,7 +13,7 @@
     "emulators": "node scripts/rules.mjs --emulator && firebase emulators:start --project demo-schnitzel",
     "seed": "node scripts/seed.mjs",
     "deploy": "npm run build && npm run rules && firebase deploy --only hosting,firestore:rules",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-schnitzel \"vitest run --config tests/vitest.config.ts\"",
+    "test:rules": "node scripts/rules.mjs --emulator && firebase emulators:exec --only firestore --project demo-schnitzel \"vitest run --config tests/vitest.config.ts\"",
     "seed:emu": "node scripts/seed.mjs --emulator"
   },
   "dependencies": {

@@ -21,7 +21,7 @@ header svg{width:100%;height:auto;display:block}
 .stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0 14px}
 .stop{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 8px;text-align:left;min-height:64px;position:relative}
 .stop b{display:block;font-size:13px;color:var(--mute);font-weight:500}
-.stop span{display:block;font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.stop span{display:block;font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
 .stop[aria-current=true]{border-color:var(--crust);background:var(--gold);color:#2b1708}
 .stop[aria-current=true] b{color:#5a3510}
 .stop i{position:absolute;top:6px;right:8px;font-style:normal;font-size:13px;font-weight:700}
@@ -124,6 +124,9 @@ header svg{width:100%;height:auto;display:block}
 .conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .conf i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.owner .row .btn.hide{display:none}
+
 #authbox,#setup{margin-top:20px}
 .me input{font-size:16px}
+/* Simuleringsskylten får inte krocka med ✕, och "Tryck till höger" ligger ovanför Slumpa om-knappen */
+.simtag{padding:0 64px}
+.cbar~.x~.wait,.cbar~.wait{bottom:84px}

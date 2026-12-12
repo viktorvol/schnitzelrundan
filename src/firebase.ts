@@ -2,7 +2,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth, connectAuthEmulator, onIdTokenChanged, signInAnonymously, signOut as fbSignOut,
-  GoogleAuthProvider, linkWithPopup, signInWithPopup, signInWithCredential, type User, type AuthError,
+  GoogleAuthProvider, linkWithPopup, signInWithPopup, signInWithRedirect, signInWithCredential, type User, type AuthError,
 } from 'firebase/auth';
 import {
   getFirestore, connectFirestoreEmulator, collection as fsCollection, doc as fsDoc,
@@ -55,10 +55,17 @@ export async function signInGoogle() {
           return;
         }
       }
+      if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') return signInWithRedirect(auth, provider);
       if (err.code !== 'auth/provider-already-linked') throw e;
     }
   }
-  await signInWithPopup(auth, provider);
+  try { await signInWithPopup(auth, provider); }
+  catch (e) {
+    const code = (e as AuthError).code;
+    // Mobilwebbläsare som blockerar popup-fönster: gå via omdirigering i stället.
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') return signInWithRedirect(auth, provider);
+    throw e;
+  }
 }
 export const signOut = () => fbSignOut(auth);
 
