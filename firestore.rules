@@ -1,5 +1,5 @@
 rules_version = '2';
-// __ADMIN_EMAIL__ ersätts med VITE_ADMIN_EMAIL av "npm run rules" (skriver build-rules/firestore.rules).
+// Arrangörens e-post fylls i av "npm run rules" (skriver build-rules/firestore.rules) från VITE_ADMIN_EMAIL.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
