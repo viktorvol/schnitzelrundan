@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9a227">
+<title>Schnitzelrundan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Shrikhand&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Schnitzelrundan</h1>
+      <p id="lead">Fem ställen, ett i taget. Betygsätt allt för att låsa upp nästa – vinnaren avslöjas på prisutdelningen.</p>
+      <div class="me v-vote"><label for="nick">Ditt namn</label><input id="nick" maxlength="24" placeholder="t.ex. Kalle" autocomplete="off"></div>
+      <span class="tag v-admin hide">Domare + arrangör</span>
+    </div>
+    <svg viewBox="0 0 240 170" aria-hidden="true">
+      <ellipse cx="120" cy="92" rx="114" ry="70" fill="#fffaf0" stroke="#2b1708" stroke-width="3"/>
+      <ellipse cx="120" cy="92" rx="92" ry="54" fill="none" stroke="#e8d7b8" stroke-width="2"/>
+      <path d="M44 86c6-30 40-46 78-44 30 1 64 10 72 34 6 18-6 40-34 48-26 8-62 10-86 2-22-7-34-22-30-40z" fill="#d98e22" stroke="#7c4708" stroke-width="3"/>
+      <g fill="#9b5a0c"><circle cx="70" cy="80" r="3"/><circle cx="92" cy="66" r="2.5"/><circle cx="118" cy="74" r="3.5"/><circle cx="146" cy="64" r="2.5"/><circle cx="160" cy="90" r="3"/><circle cx="104" cy="100" r="2.5"/><circle cx="132" cy="108" r="3"/><circle cx="82" cy="108" r="2"/><circle cx="176" cy="104" r="2"/></g>
+      <g fill="#f2b445"><circle cx="80" cy="92" r="2"/><circle cx="126" cy="90" r="2.5"/><circle cx="150" cy="80" r="2"/><circle cx="110" cy="58" r="2"/></g>
+      <path d="M168 40a26 26 0 0 1 44 22z" fill="#ffe14d" stroke="#2b1708" stroke-width="3"/>
+      <path d="M190 51l-14-8M190 51l4-14M190 51l16-1" stroke="#e7b800" stroke-width="2"/>
+      <path d="M40 126c8-10 18-8 22 0-6 8-16 8-22 0z" fill="#4c8f2c"/><path d="M52 120c6-12 18-12 22-4-6 10-16 10-22 4z" fill="#3a7a22"/>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="status">Ansluter…</p>
+  <nav class="stops v-vote" id="stops" aria-label="Restauranger"></nav>
+
+  <section class="rate v-vote" id="rate" aria-live="polite"></section>
+
+  <section class="owner hide" id="authbox">
+    <h3>Arrangör</h3>
+    <p id="authmsg" class="ohint" style="margin:0 0 4px"></p>
+    <div class="row"><button class="btn big" id="glogin">Logga in med Google</button><button class="btn hide" id="logout">Logga ut</button></div>
+  </section>
+
+  <section class="owner hide" id="setup">
+    <h3>Kvällen är inte uppsatt</h3>
+    <p class="ohint" style="margin:0">Det finns ingen config/event i databasen än. Skapa den med fem standardnamn – du kan byta namn direkt efteråt.</p>
+    <div class="row"><button class="btn big" id="mkcfg">Skapa kvällen</button></div>
+  </section>
+
+  <section class="owner hide" id="owner">
+    <h3>Restaurangerna</h3>
+    <div class="names" id="names"></div>
+    <div class="row"><label for="jn" style="display:inline;font-size:15px;color:#f6e9d4">Antal domare i kväll</label><input id="jn" type="number" min="0" max="50" inputmode="numeric" style="width:90px"></div>
+    <p id="ostat" class="ohint"></p>
+    <div class="row"><button class="btn big" id="start">Starta Wrapped för alla nu</button><button class="btn" id="stopw">Stäng Wrapped</button><button class="btn" id="autow">Tillbaka till automatiskt</button></div>
+    <div class="row"><button class="btn" id="simb">Förhandsvisa med simulerade betyg</button></div>
+    <p class="ohint">Wrapped öppnas automatiskt för alla när alla domare har betygsatt alla ställen (minst så många som du anger ovan). Du kan också starta det direkt. Var och en bläddrar själv – sista kortet avslöjar topplistan från sista plats till vinnaren.</p>
+  </section>
+
+  <section class="judges" id="jsec">
+    <h3>Domarpanelen</h3>
+    <ul class="jl" id="judges"></ul>
+    <p class="hint">Ingen ser någon annans betyg förrän prisutdelningen.</p>
+  </section>
+</main>
+
+<section id="cer" class="hide" aria-live="assertive">
+  <div class="bars" id="bars"></div>
+  <div class="shp" id="shp"></div>
+  <div class="sl" id="sl"></div>
+  <div id="cctl"></div>
+</section>
+<button id="wbtn" class="hide">🏆 Se Schnitzel Wrapped</button>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

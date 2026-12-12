@@ -1,0 +1,25 @@
+rules_version = '2';
+// __ADMIN_EMAIL__ ersätts med VITE_ADMIN_EMAIL av "npm run rules" (skriver build-rules/firestore.rules).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == '__ADMIN_EMAIL__'
+        && request.auth.token.email_verified == true;
+    }
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /votes/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nick', 's', 'u'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 24
+        && request.resource.data.u is int && request.resource.data.u >= 0 && request.resource.data.u <= 4
+        && request.resource.data.s is map;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+  }
+}

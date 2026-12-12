@@ -1,0 +1,30 @@
+{
+  "name": "schnitzelrundan",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:emu": "vite --mode emulator",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "rules": "node scripts/rules.mjs",
+    "emulators": "node scripts/rules.mjs --emulator && firebase emulators:start --project demo-schnitzel",
+    "seed": "node scripts/seed.mjs",
+    "deploy": "npm run build && npm run rules && firebase deploy --only hosting,firestore:rules",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-schnitzel \"vitest run --config tests/vitest.config.ts\"",
+    "seed:emu": "node scripts/seed.mjs --emulator"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-tools": "^15.39.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

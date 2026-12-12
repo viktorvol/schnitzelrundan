@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schnitzelrundan</title>
+<meta name="claude:search" content="En app för en schnitzelrunda där en grupp vänner betygsätter fem restauranger under en kväll på panering, kött, tillbehör, värde och stämning. Deltagarna röstar i mobilen och arrangören styr från en egen vy en gemensam prisutdelning i årssammanfattningsstil med färgstarka helskärmskort, statistik och nedräkning till vinnaren. Gyllene design med en tecknad schnitzel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Shrikhand&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#170f07);--ink:light-dark(#2b1708,#f6e9d4);--mute:light-dark(#7a5a3c,#bfa585);--gold:#e9a227;--crust:#b86e12;--lemon:#ffe14d;--card:light-dark(#fff,#24170b);--line:light-dark(#efdcbc,#3d2a15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--crust);outline-offset:2px}
+input{font:inherit;font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--gold);color:#2b1708}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:center;padding-block:22px 18px}
+header h1{font-size:clamp(34px,7vw,52px)}
+header p{margin:8px 0 0;max-width:46ch;font-weight:500}
+header svg{width:100%;height:auto;display:block}
+.me{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.me label{font-weight:700}
+.me input{background:#fff7e0;color:#2b1708;border:2px solid #2b1708;border-radius:10px;padding:9px 12px;min-height:44px;width:min(260px,100%)}
+.tag{display:inline-block;background:#2b1708;color:var(--lemon);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin-top:12px}
+@media(max-width:560px){header .wrap{grid-template-columns:minmax(0,1fr) 110px}}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Schnitzelrundan</h1>
+      <p id="lead">Fem ställen, ett i taget. Betygsätt allt för att låsa upp nästa – vinnaren avslöjas på prisutdelningen.</p>
+      <div class="me v-vote"><label for="nick">Ditt namn</label><input id="nick" maxlength="24" placeholder="t.ex. Kalle" autocomplete="off"></div>
+      <span class="tag v-admin hide">Domare + arrangör</span>
+    </div>
+    <svg viewBox="0 0 240 170" aria-hidden="true">
+      <ellipse cx="120" cy="92" rx="114" ry="70" fill="#fffaf0" stroke="#2b1708" stroke-width="3"/>
+      <ellipse cx="120" cy="92" rx="92" ry="54" fill="none" stroke="#e8d7b8" stroke-width="2"/>
+      <path d="M44 86c6-30 40-46 78-44 30 1 64 10 72 34 6 18-6 40-34 48-26 8-62 10-86 2-22-7-34-22-30-40z" fill="#d98e22" stroke="#7c4708" stroke-width="3"/>
+      <g fill="#9b5a0c"><circle cx="70" cy="80" r="3"/><circle cx="92" cy="66" r="2.5"/><circle cx="118" cy="74" r="3.5"/><circle cx="146" cy="64" r="2.5"/><circle cx="160" cy="90" r="3"/><circle cx="104" cy="100" r="2.5"/><circle cx="132" cy="108" r="3"/><circle cx="82" cy="108" r="2"/><circle cx="176" cy="104" r="2"/></g>
+      <g fill="#f2b445"><circle cx="80" cy="92" r="2"/><circle cx="126" cy="90" r="2.5"/><circle cx="150" cy="80" r="2"/><circle cx="110" cy="58" r="2"/></g>
+      <path d="M168 40a26 26 0 0 1 44 22z" fill="#ffe14d" stroke="#2b1708" stroke-width="3"/>
+      <path d="M190 51l-14-8M190 51l4-14M190 51l16-1" stroke="#e7b800" stroke-width="2"/>
+      <path d="M40 126c8-10 18-8 22 0-6 8-16 8-22 0z" fill="#4c8f2c"/><path d="M52 120c6-12 18-12 22-4-6 10-16 10-22 4z" fill="#3a7a22"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0 14px}
+.stop{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 8px;text-align:left;min-height:64px;position:relative}
+.stop b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.stop span{display:block;font-weight:700;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.stop[aria-current=true]{border-color:var(--crust);background:var(--gold);color:#2b1708}
+.stop[aria-current=true] b{color:#5a3510}
+.stop i{position:absolute;top:6px;right:8px;font-style:normal;font-size:13px;font-weight:700}
+.stop .now{position:absolute;bottom:-9px;left:8px;background:#2b1708;color:var(--lemon);font-size:11px;font-weight:700;font-style:normal;padding:1px 7px;border-radius:99px}
+@media(max-width:560px){.stops{grid-template-columns:repeat(5,minmax(96px,1fr));overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}.stop{scroll-snap-align:start}}
+#status{margin:16px 0;padding:12px 14px;border-radius:12px;background:var(--card);border:2px dashed var(--line)}
+</style>
+<main class="wrap">
+  <p id="status">Ansluter…</p>
+  <nav class="stops v-vote" id="stops" aria-label="Restauranger"></nav>
+
+<style>
+.rate{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.rate h2{font-size:clamp(28px,5vw,40px)}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.avg{font-weight:700;color:var(--crust)}
+.param{padding:14px 0;border-top:1px solid var(--line)}
+.param:first-of-type{border-top:0}
+.ptop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ptop strong{font-size:17px}.ptop small{color:var(--mute);font-size:14px}
+.ptop em{font-style:normal;font-weight:700;font-size:20px;color:var(--crust);min-width:2ch;text-align:right}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.scale button{height:44px;border:0;border-radius:8px;background:light-dark(#f6ead2,#33220f);font-weight:700;font-size:15px}
+.scale button.on{background:var(--gold);color:#2b1708}
+.scale button.hit{background:var(--crust);color:#fff}
+.scale button:disabled{cursor:not-allowed;opacity:.7}
+.lock{margin-top:10px;font-weight:700;color:var(--crust)}
+.grp{font-family:Shrikhand,Georgia,serif;font-weight:400;font-size:22px;color:var(--crust);margin:22px 0 0;padding-top:14px;border-top:3px solid var(--gold)}
+.rhead+.grp{margin-top:8px}
+.next{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:3px solid var(--gold)}
+.next span{font-weight:700;color:var(--mute)}
+.nbtn{min-height:52px;padding:12px 20px;border-radius:14px;border:0;background:#2b1708;color:var(--lemon);font-weight:700;font-size:17px}
+.nbtn:disabled{background:light-dark(#f1e4cb,#33220f);color:var(--mute);cursor:default}
+.rng{width:100%;height:44px;margin-top:6px;accent-color:var(--crust)}
+.rng.unset{opacity:.45}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
+.kr{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700}
+.kr input{width:130px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font-weight:700}
+.sbtn{min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:700;color:var(--ink)}
+.skiprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+.skiprow span{color:var(--mute);font-size:14px}
+.skipd{font-size:18px;font-weight:500;margin:12px 0 0}
+.rhead .sbtn{min-height:36px;padding:6px 12px;font-size:14px}
+.ren input{flex:1 1 200px;min-height:44px;border:2px solid var(--crust);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.ren label{flex-basis:100%}
+.stop.lockd{border-style:dashed;opacity:.65;cursor:not-allowed}
+</style>
+  <section class="rate v-vote" id="rate" aria-live="polite"></section>
+
+<style>
+.owner{background:#2b1708;color:#f6e9d4;border-radius:18px;padding:18px;margin:20px 0 0}
+.owner h3{margin:0 0 10px;font-size:18px;color:var(--lemon)}
+.owner .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.owner label{font-size:13px;color:#d8c2a0;display:block}
+.owner input{width:100%;min-height:44px;border-radius:10px;border:2px solid #5a3a1a;background:#3a240f;color:#fff;padding:8px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid #5a3a1a;background:#3a240f;color:#fff;font-weight:700}
+.btn.on{background:var(--gold);color:#2b1708;border-color:var(--gold)}
+.btn.big{background:var(--lemon);color:#2b1708;border-color:var(--lemon);font-size:18px;padding:12px 22px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ohint{color:#d8c2a0;font-size:14px;margin:10px 0 0}
+</style>
+  <section class="owner v-admin hide" id="owner">
+    <h3>Restaurangerna</h3>
+    <div class="names" id="names"></div>
+    <div class="row"><label for="jn" style="display:inline;font-size:15px;color:#f6e9d4">Antal domare i kväll</label><input id="jn" type="number" min="1" max="50" inputmode="numeric" style="width:90px"></div>
+    <p id="ostat" class="ohint"></p>
+    <div class="row"><button class="btn big" id="start">Starta Wrapped för alla nu</button><button class="btn" id="stopw">Stäng Wrapped</button><button class="btn" id="autow">Tillbaka till automatiskt</button></div>
+    <div class="row"><button class="btn" id="simb">Förhandsvisa med simulerade betyg</button></div>
+    <p class="ohint">Wrapped öppnas automatiskt för alla när alla domare har betygsatt alla ställen (minst så många som du anger ovan). Du kan också starta det direkt. Var och en bläddrar själv – sista kortet avslöjar topplistan från sista plats till vinnaren.</p>
+  </section>
+
+<style>
+.judges{margin:26px 0 40px}
+.judges h3{margin:0 0 10px;font-size:18px}
+.jl{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.jl li{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px}
+.jl li b{color:var(--crust)}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+</style>
+  <section class="judges" id="jsec">
+    <h3>Domarpanelen</h3>
+    <ul class="jl" id="judges"></ul>
+    <p class="hint">Ingen ser någon annans betyg förrän prisutdelningen.</p>
+  </section>
+</main>
+
+<style>
+#cer{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--sb,#ff4fa3);color:var(--si,#1a0b14);transition:background .5s,color .5s;overflow:hidden}
+.bars{display:flex;gap:4px;padding:14px 16px 0;position:relative;z-index:2}
+.bars i{flex:1;height:4px;border-radius:2px;background:currentColor;opacity:.25}
+.bars i.d{opacity:1}
+.shp{position:absolute;inset:0;z-index:0;pointer-events:none}
+.shp b{position:absolute;display:block;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(18px,-26px) rotate(25deg)}}
+.sl{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:780px;margin:0 auto;padding:20px 22px 110px;overflow-y:auto}
+.sl>*{animation:rise .7s cubic-bezier(.2,1,.3,1) both}
+.sl>*:nth-child(2){animation-delay:.25s}.sl>*:nth-child(3){animation-delay:.6s}.sl>*:nth-child(4){animation-delay:.9s}.sl>*:nth-child(5){animation-delay:1.2s}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.sk{font-weight:700;font-size:clamp(17px,3.4vw,24px);margin:0 0 10px}
+.sbig{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(46px,12.5vw,112px);line-height:.95;margin:0;overflow-wrap:anywhere}
+.sbig.m{font-size:clamp(36px,9vw,80px)}
+.ssub{font-size:clamp(18px,3.6vw,24px);font-weight:500;margin:16px 0 0;max-width:30ch}
+.acc{background:var(--sa);color:var(--sb);padding:0 .15em;border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.nums{display:grid;gap:6px;margin:0}
+.nums div{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.nums strong{font-family:'Archivo Black',Impact,sans-serif;font-size:clamp(56px,15vw,124px);line-height:1}
+.nums span{font-size:clamp(20px,4vw,28px);font-weight:700}
+.lst{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px;max-width:560px}
+.lst li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700;font-size:17px}
+.cw li{grid-template-columns:0 minmax(0,1fr) minmax(0,1.5fr);font-size:16px}.cw li span:last-child{text-align:right}
+.lst .bar{grid-column:2/4;height:10px;border-radius:5px;background:currentColor;opacity:.25;position:relative;margin-top:-4px}
+.lst .bar u{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--sa);opacity:1;animation:grow 1.2s .8s cubic-bezier(.2,1,.3,1) both}
+@keyframes grow{from{width:0}}
+.cbar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 16px 20px}
+.cbar .btn{background:rgba(0,0,0,.35);border-color:transparent}
+.cbar .btn.big{background:var(--si);color:var(--sb)}
+.x{position:absolute;top:24px;right:12px;z-index:4;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:18px}
+.fin{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px;max-width:560px}
+.fin li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700;font-size:19px}
+.fin li.hid span{opacity:.35}
+.fin li.rev{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+.fin li[data-j="0"]{font-size:24px;padding:16px}
+.fin li[data-j="0"].rev{background:var(--sa);color:var(--sb)}
+.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#wbtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;min-height:52px;padding:12px 22px;border-radius:99px;border:0;background:#2b1708;color:var(--lemon);font-weight:700;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#cer{cursor:pointer}
+.simtag{position:absolute;top:26px;left:0;right:0;text-align:center;font-size:13px;font-weight:700;z-index:3;opacity:.85}
+.wait{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-weight:500;font-size:14px;opacity:.75;z-index:3}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section id="cer" class="hide" aria-live="assertive">
+  <div class="bars" id="bars"></div>
+  <div class="shp" id="shp"></div>
+  <div class="sl" id="sl"></div>
+  <div id="cctl"></div>
+</section>
+<button id="wbtn" class="hide">🏆 Se Schnitzel Wrapped</button>
+
+<script>
+{
+const G=[
+ {g:'Schnitzel',w:'Bästa schnitzeln',ps:[{k:'smak',n:'Smak'},{k:'yta',n:'Yta'},{k:'till',n:'Tillbehör'},{k:'stor',n:'Storlek (AAD)',t:'pct',d:'Andel av dasslock'}]},
+ {g:'Lokal',w:'Bästa lokalen',ps:[{k:'amb',n:'Ambiance'},{k:'gast',n:'Andra gäster'},{k:'serv',n:'Service'},{k:'toa',n:'Toalett'}]},
+ {g:'Grädde på moset',w:'Grädde på moset',ps:[{k:'pris',n:'Pris',t:'kr',d:'Vad kostade schnitzeln?'},{k:'modell',n:'Prismodell'},{k:'olant',n:'Öl – antal'},{k:'oltemp',n:'Öl – temperatur',t:'temp'},{k:'olglas',n:'Ölglas',d:'Matchar innehållet, design'}]}];
+const P=G.flatMap(g=>g.ps.map(p=>({t:'r5',...p,g:g.g})));
+const SC=P.filter(p=>p.t!=='kr');
+const PAL=[['#ff4fa3','#1a0b14','#ffe14d'],['#2d5bff','#ffffff','#c6f432'],['#c6f432','#14210a','#7b2fff'],['#ff6b1a','#1f0c02','#ffffff'],['#7b2fff','#ffffff','#ffe14d'],['#ffe14d','#2b1708','#ff4fa3'],['#111111','#ffffff','#ff4fa3'],['#00c2a8','#06221d','#ffe14d']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>x==null?'–':x.toLocaleString('sv-SE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fp=x=>Math.round(x)+' p';
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)**2)))};
+const ok=Number.isFinite;
+const norm=(p,v)=>p.t==='pct'?v/100:p.t==='temp'?(20-v)/25:(v-1)/4;
+const rv=(p,v)=>p.t==='kr'?-v:norm(p,v);
+const unit=(p,v)=>v==null?'–':p.t==='pct'?Math.round(v)+' %':p.t==='kr'?Math.round(v)+' kr':p.t==='temp'?fmt(v)+' °C':fmt(v)+' / 5';
+let renaming=false,db=null,user=null,me=null,isOwner=false,cfg=null,votes={},mine={nick:'',s:{},u:0},mineLoaded=false,sel=0,saveT=null,saving=false,dirty=false,shown=-1,rateKey='',SIM=null,cur=0,wOpen=false,closed=false,timers=[],rev=null;
+const VV=()=>SIM?SIM.votes:votes;
+
+const status=t=>{const s=$('status');s.textContent=t;s.classList.toggle('hide',!t)};
+const admin=()=>location.hash==='#admin';
+const judges=()=>Object.values(votes).filter(v=>v&&(v.nick||hasVote(v)||Object.keys(v.s||{}).length));
+const need=()=>Math.max(cfg?.judges||0,2);
+const doneJ=()=>judges().filter(v=>names().every((_,i)=>done(v,i))).length;
+const allDone=()=>{const J=judges();return J.length>=need()&&doneJ()===J.length};
+const isOpen=()=>!!cfg&&(cfg.stage>0||(cfg.stage>=0&&allDone()));
+const locked=()=>isOpen();
+const names=()=>cfg?.restaurants||[];
+const unl=()=>Math.min(mine.u||0,names().length-1);
+
+function setView(){
+  const a=admin();
+  
+  for(const e of document.querySelectorAll('.v-admin'))e.classList.toggle('hide',!a||!isOwner);
+  $('lead').textContent=a?'Du är domare som alla andra – och arrangör. Din panel ligger längst ner.':'Fem ställen, ett i taget. Betygsätt allt för att låsa upp nästa – vinnaren avslöjas på prisutdelningen.';
+  
+  shown=-1;render();
+}
+
+/* ---------- voting ---------- */
+function done(v,i){const r=v.s?.['r'+i]||{};return !!r.skip||P.every(p=>ok(r[p.k]))}
+const hasVote=v=>Object.values(v?.s||{}).some(r=>P.some(p=>ok(r[p.k])));
+function renderStops(){
+  const u=unl();
+  $('stops').innerHTML=names().map((n,i)=>i<=u
+    ?`<button class="stop" data-i="${i}" aria-current="${i===sel}"><b>Stopp ${i+1}</b><span>${esc(n)}</span>${mine.s['r'+i]?.skip?'<i aria-label="överhoppad">–</i>':done(mine,i)?'<i aria-label="klar">✓</i>':''}</button>`
+    :`<button class="stop lockd" disabled aria-label="Stopp ${i+1}, låst"><b>Stopp ${i+1}</b><span>???</span><i aria-hidden="true">🔒</i></button>`).join('');
+}
+function ctrl(p){
+  const dis=locked()?'disabled':'';
+  if(p.t==='r5')return`<div class="scale" role="group" aria-label="${p.n}">${[1,2,3,4,5].map(v=>`<button data-k="${p.k}" data-v="${v}" aria-label="${p.n} ${v}" ${dis}>${v}</button>`).join('')}</div>`;
+  if(p.t==='pct')return`<input class="rng" type="range" min="0" max="100" step="5" value="50" data-k="${p.k}" aria-label="${p.n} i procent" ${dis}><div class="ends"><span>0 %</span><span>100 %</span></div>`;
+  if(p.t==='temp')return`<input class="rng" type="range" min="-5" max="20" step="0.5" value="6" data-k="${p.k}" aria-label="${p.n} i grader" ${dis}><div class="ends"><span>−5 °C</span><span>20 °C</span></div>`;
+  return`<label class="kr"><input type="number" inputmode="numeric" min="0" max="2000" placeholder="0" data-k="${p.k}" aria-label="${p.n} i kronor" ${dis}><span>kr</span></label>`;
+}
+function renderRate(){
+  const sk=!!mine.s['r'+sel]?.skip,key=sel+'|'+locked()+'|'+names()[sel]+'|'+sk+'|'+renaming;
+  if(key===rateKey){paintRate();return}
+  rateKey=key;
+  const head=renaming?`<div class="rhead ren"><label for="rn" class="hint" style="margin:0">Nytt namn på stopp ${sel+1}</label><input id="rn" maxlength="40" value="${esc(names()[sel])}"><button class="nbtn" id="rns">Spara</button><button class="sbtn" id="rnc">Avbryt</button></div>`
+    :`<div class="rhead"><h2>${esc(names()[sel])}</h2>${isOwner?'<button class="sbtn" id="ren">✎ Byt namn</button>':''}<span class="avg" id="ravg"></span></div>`;
+  if(sk){$('rate').innerHTML=head+`<p class="skipd">Du hoppade över det här stället – det räknas inte in i dina betyg.</p><div class="next">${locked()?'':'<button class="sbtn" id="unskip">Betygsätt ändå</button>'}${sel<unl()?'<button class="nbtn" id="gonext">Till nästa ställe →</button>':''}</div>`;return}
+  $('rate').innerHTML=head+
+   G.map(g=>`<h3 class="grp">${g.g}</h3>`+g.ps.map(p=>{p=P.find(x=>x.k===p.k);return`<div class="param"><div class="ptop"><div><strong>${p.n}</strong>${p.d?` <small>${p.d}</small>`:''}</div><em id="v-${p.k}">–</em></div>${ctrl(p)}</div>`}).join('')).join('')+
+   (locked()?'<p class="lock">Röstningen är stängd – prisutdelningen pågår.</p>':'<div class="next"><span id="prog"></span><button class="nbtn" id="nbtn"></button></div><p class="skiprow"><button class="sbtn" id="skipb">Hoppa över det här stället</button><span>Var du inte med här? Hoppa över så låses nästa upp.</span></p>');
+  paintRate();
+}
+function paintRate(){
+  const r=mine.s['r'+sel]||{};
+  for(const b of $('rate').querySelectorAll('.scale button')){const v=r[b.dataset.k]||0,n=+b.dataset.v;b.classList.toggle('on',n<v);b.classList.toggle('hit',n===v);b.setAttribute('aria-pressed',n===v)}
+  for(const i of $('rate').querySelectorAll('input[data-k]')){const v=r[i.dataset.k];i.classList.toggle('unset',!ok(v));if(document.activeElement!==i)i.value=ok(v)?v:(i.type==='number'?'':i.defaultValue)}
+  for(const p of P){const e=$('v-'+p.k);if(e)e.textContent=ok(r[p.k])?unit(p,r[p.k]).replace(' / 5',''):'–'}
+  const n=P.filter(p=>ok(r[p.k])).length,s=SC.filter(p=>ok(r[p.k])).map(p=>norm(p,r[p.k]));
+  const a=$('ravg');if(a)a.textContent=s.length?`Din poäng: ${fp(avg(s)*100)}`:'Inte betygsatt än';
+  const pr=$('prog'),nb=$('nbtn');if(!pr)return;
+  const all=n===P.length,last=sel>=names().length-1,opened=sel<unl();
+  pr.textContent=`${n} av ${P.length} betyg`;
+  nb.disabled=!all||last||opened;
+  nb.textContent=!all?'Betygsätt allt för att låsa upp nästa ställe':last?'Alla ställen klara – vänta på prisutdelningen 🏆':opened?'Nästa ställe är redan upplåst':'Klar! Visa nästa ställe →';
+}
+function setVal(k,v){
+  if(locked())return;
+  if(!mineLoaded){status('Laddar dina betyg, prova igen om en sekund.');return}
+  const r=mine.s['r'+sel]={...(mine.s['r'+sel]||{})};
+  if(ok(v))r[k]=v;else delete r[k];
+  paintRate();renderStops();renderJudges();queueSave();
+}
+function renderJudges(){
+  const all={...votes};if(me&&mineLoaded)all[me]={nick:mine.nick,s:mine.s};
+  const list=Object.entries(all).filter(([,v])=>v&&(v.nick||Object.keys(v.s||{}).length));
+  $('judges').innerHTML=list.length?list.map(([id,v])=>{const c=names().filter((_,i)=>done(v,i)).length;return `<li>${esc(v.nick||'Namnlös')}${id===me?' (du)':''} · <b>${c}/${names().length}</b></li>`}).join(''):'<li>Ingen har röstat än</li>';
+}
+function renderOwner(){
+  if(!isOwner||!admin())return;
+  const box=$('names');
+  if(!box.contains(document.activeElement))
+    box.innerHTML=names().map((n,i)=>`<div><label for="n${i}">Stopp ${i+1}</label><input id="n${i}" data-i="${i}" value="${esc(n)}" maxlength="40"></div>`).join('');
+  if(document.activeElement!==$('jn'))$('jn').value=cfg.judges||'';
+  const st=cfg.stage>0?'Wrapped är öppet för alla':cfg.stage<0?'Wrapped är stängt':allDone()?'Alla klara – Wrapped visas':'Automatiskt: Wrapped öppnas när alla är klara';
+  $('ostat').textContent=`${doneJ()} av ${Math.max(judges().length,cfg.judges||0)} domare klara · ${st}`;
+  $('start').classList.toggle('hide',cfg.stage>0);$('stopw').classList.toggle('hide',!isOpen());$('autow').classList.toggle('hide',!cfg.stage);
+}
+
+/* ---------- Wrapped ---------- */
+function jt(v,i){const r=v.s?.['r'+i]||{};const a=SC.filter(p=>ok(r[p.k])).map(p=>norm(p,r[p.k]));return a.length?avg(a)*100:null}
+function results(){
+  const V=Object.values(VV());
+  return names().map((name,i)=>{
+    const per={};for(const p of P){const xs=V.map(v=>v.s?.['r'+i]?.[p.k]).filter(ok);per[p.k]=xs.length?avg(xs):null}
+    const grp={};for(const g of G){const a=g.ps.map(q=>P.find(p=>p.k===q.k)).filter(p=>p.t!=='kr'&&per[p.k]!=null).map(p=>norm(p,per[p.k]));grp[g.g]=a.length?avg(a)*100:null}
+    const sc=SC.filter(p=>per[p.k]!=null).map(p=>norm(p,per[p.k]));
+    return{i,name,per,grp,tot:sc.length?avg(sc)*100:null,jx:V.map(v=>jt(v,i)).filter(x=>x!=null)};
+  });
+}
+const lst=(rows,num=true)=>`<ol class="lst">${rows.map((r,j)=>`<li><span>${num?j+1:''}</span><span>${esc(r.n)}</span><span>${esc(r.lab)}</span><div class="bar"><u style="width:${Math.max(2,Math.min(100,r.w))}%"></u></div></li>`).join('')}</ol>`;
+function slides(){
+  const V=Object.values(VV()).filter(hasVote);
+  const R=results(),out=[];
+  let cnt=0;const r5=[];for(const v of V)for(const r of Object.values(v.s||{}))for(const p of P)if(ok(r[p.k])){cnt++;if(p.t==='r5')r5.push(r[p.k])}
+  out.push({h:`<p class="sk">Schnitzelrundan ${new Date().getFullYear()}</p><h2 class="sbig">Schnitzel<br><span class="acc">Wrapped</span></h2><p class="ssub">Kvällen är över. Nu går vi igenom den.</p>`});
+  if(!cnt){out.push({h:`<h2 class="sbig m">Ingen har röstat</h2><p class="ssub">Ingen statistik i kväll. Bara panering och ånger.</p>`});return out}
+  out.push({h:`<p class="sk">Kvällen i siffror</p><div class="nums"><div><strong>${V.length}</strong><span>domare</span></div><div><strong>${names().length}</strong><span>schnitzlar</span></div><div><strong>${cnt}</strong><span>betyg</span></div></div>${r5.length?`<p class="ssub">Snittbetyget i kväll: <span class="acc">${fmt(avg(r5))} av 5</span></p>`:''}`});
+  for(const g of G){
+    const gs=R.filter(r=>r.grp[g.g]!=null).sort((a,c)=>c.grp[g.g]-a.grp[g.g]);
+    if(!gs[0])continue;
+    out.push({h:`<p class="sk">${g.w}</p><h2 class="sbig m">${esc(gs[0].name)}</h2>${lst(gs.slice(0,3).map(r=>({n:r.name,lab:fp(r.grp[g.g]),w:r.grp[g.g]})))}`});
+    const cw=g.ps.map(q=>{const p=P.find(x=>x.k===q.k);const b=R.filter(r=>r.per[p.k]!=null).sort((a,c)=>rv(p,c.per[p.k])-rv(p,a.per[p.k]))[0];
+      return b?`<li><span></span><span>${p.t==='kr'?'Billigast':p.n}</span><span>${esc(b.name)} · ${unit(p,b.per[p.k])}</span></li>`:''}).join('');
+    out.push({h:`<p class="sk">${g.g} – kategorivinnare</p><h2 class="sbig m">Bäst i klassen</h2><ol class="lst cw">${cw}</ol>`});
+  }
+  const tp=P.find(p=>p.k==='oltemp'),bt=R.filter(r=>r.per.oltemp!=null).sort((a,c)=>a.per.oltemp-c.per.oltemp);
+  if(bt.length>1)out.push({h:`<p class="sk">Kallaste ölen</p><h2 class="sbig m">${esc(bt[0].name)}</h2><p class="ssub">Iskalla <span class="acc">${unit(tp,bt[0].per.oltemp)}</span>. Ljummast var ${esc(bt[bt.length-1].name)} med ${unit(tp,bt[bt.length-1].per.oltemp)}.</p>${lst(bt.map(r=>({n:r.name,lab:unit(tp,r.per.oltemp),w:(20-r.per.oltemp)*4})),false)}`});
+  const pp=P.find(p=>p.k==='pris'),pv=R.filter(r=>r.per.pris>0&&r.tot!=null).map(r=>({...r,vpk:r.tot/(r.per.pris/100)})).sort((a,c)=>c.vpk-a.vpk);
+  if(pv.length>1){const ex=[...pv].sort((a,c)=>c.per.pris-a.per.pris);
+    out.push({h:`<p class="sk">Mest schnitzel för pengarna</p><h2 class="sbig m">${esc(pv[0].name)}</h2><p class="ssub"><span class="acc">${fp(pv[0].vpk)}</span> per hundralapp. Dyrast var ${esc(ex[0].name)} (${unit(pp,ex[0].per.pris)}), billigast ${esc(ex[ex.length-1].name)} (${unit(pp,ex[ex.length-1].per.pris)}).</p>`})}
+  const sp=R.filter(r=>r.jx.length>1).map(r=>({...r,s:sd(r.jx)})).sort((a,c)=>c.s-a.s);
+  if(sp[0]&&sp[0].s>0)out.push({h:`<p class="sk">Kvällens mest splittrade schnitzel</p><h2 class="sbig m">${esc(sp[0].name)}</h2><p class="ssub">Någon gav <span class="acc">${fp(Math.min(...sp[0].jx))}</span>. Någon annan gav <span class="acc">${fp(Math.max(...sp[0].jx))}</span>. Ni får prata ut om det.</p>`});
+  const J=V.map(v=>{const xs=[];for(const r of Object.values(v.s||{}))for(const p of P)if(p.t==='r5'&&ok(r[p.k]))xs.push(r[p.k]);return{n:v.nick||'Namnlös',v:xs.length?avg(xs):null}}).filter(j=>j.v!=null).sort((a,c)=>c.v-a.v);
+  if(J.length>1)out.push({h:`<p class="sk">Domarna</p><h2 class="sbig m">${esc(J[0].n)}</h2><p class="ssub">Kvällens snällaste – <span class="acc">${fmt(J[0].v)} av 5</span> i snitt. Hårdast var ${esc(J[J.length-1].n)} med ${fmt(J[J.length-1].v)}.</p>${lst(J.map(j=>({n:j.n,lab:fmt(j.v),w:j.v*20})),false)}`});
+  out.push({me:true});
+  const rk=R.filter(r=>r.tot!=null).sort((a,c)=>c.tot-a.tot);
+  if(rk.length)out.push({fin:true,rk,h:`<p class="sk">Slutresultatet</p><h2 class="sbig m" id="wname">Vem vann kvällen?</h2><ol class="fin">${rk.map((r,j)=>`<li data-j="${j}" class="hid"><b>${j+1}</b><span>???</span><em></em></li>`).join('')}</ol><p class="ssub" id="wsub"></p>`});
+  return out;
+}
+function mySlide(){
+  const mv=VV()[me];const R=results();
+  const my=R.map(r=>({n:r.name,v:mv?jt(mv,r.i):null,g:r.tot})).filter(r=>r.v!=null);
+  if(!my.length)return`<p class="sk">Din kväll</p><h2 class="sbig m">Du röstade inte</h2><p class="ssub">Inte ett enda betyg. Vi säger inget mer om det.</p>`;
+  const fav=[...my].sort((a,c)=>c.v-a.v)[0],diff=avg(my.map(r=>r.v-r.g));
+  const t=Math.abs(diff)<3?'Du låg helt i linje med gänget.':diff>0?`Du gav <span class="acc">${fp(diff)}</span> mer än gänget i snitt. Generöst.`:`Du gav <span class="acc">${fp(-diff)}</span> mindre än gänget i snitt. Hård men rättvis?`;
+  return`<p class="sk">Din kväll${mv?.nick?', '+esc(mv.nick):''}</p><p class="ssub" style="margin:0 0 6px">Din favorit var</p><h2 class="sbig m">${esc(fav.n)}</h2><p class="ssub">${t}</p>`;
+}
+function shapes(i,c){
+  const s=(i*37)%100;
+  return`<b style="width:46vmin;height:46vmin;border-radius:50%;background:${c[2]};opacity:.9;right:-14vmin;top:${8+s%20}%"></b>
+  <b style="width:30vmin;height:30vmin;border-radius:50%;border:5vmin solid ${c[1]};opacity:.14;left:-10vmin;bottom:${10+s%25}%;animation-duration:7s"></b>
+  <b style="width:16vmin;height:16vmin;background:${c[1]};opacity:.12;left:${30+s%40}%;top:-4vmin;transform:rotate(20deg);animation-duration:11s"></b>`;
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=document.createElement('div');c.className='conf';
+  const col=['#ffe14d','#ff4fa3','#ffffff','#2d5bff','#c6f432','#ff6b1a'];
+  c.innerHTML=Array.from({length:110},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%6]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.5}s"></i>`).join('');
+  $('cer').appendChild(c);setTimeout(()=>c.remove(),7000);
+}
+function clearT(){for(const t of timers)clearTimeout(t);timers=[]}
+function revNext(){
+  if(!rev||rev.n>=rev.rk.length)return;
+  clearT();
+  const k=rev.rk.length-1-rev.n,li=$('sl').querySelector(`li[data-j="${k}"]`);rev.n++;
+  if(!li)return;
+  li.querySelector('span').textContent=rev.rk[k].name;li.querySelector('em').textContent=fp(rev.rk[k].tot);
+  li.classList.remove('hid');li.classList.add('rev');
+  const left=rev.rk.length-rev.n;
+  if(k===0){const w=$('wname');w.textContent=rev.rk[0].name;w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');$('wsub').innerHTML=`Kvällens bästa schnitzel med <span class="acc">${fp(rev.rk[0].tot)}</span>. Grattis!`;confetti();return}
+  if(left===1)$('wname').textContent='Och vinnaren är…';
+  timers.push(setTimeout(revNext,left===1?4000:2600));
+}
+function renderCer(){
+  const open=isOpen();
+  if(open&&!wOpen){wOpen=true;closed=false;cur=0;shown=-1}
+  if(!open)wOpen=false;
+  const vis=!!SIM||(open&&!closed);
+  $('cer').classList.toggle('hide',!vis);$('wbtn').classList.toggle('hide',!(open&&closed&&!SIM));
+  document.body.style.overflow=vis?'hidden':'';
+  if(!vis){shown=-1;clearT();rev=null;return}
+  const S=slides();cur=Math.max(0,Math.min(cur,S.length-1));
+  $('cctl').innerHTML=(SIM?'<p class="simtag">Simulering med påhittade betyg – syns bara för dig</p><div class="cbar"><button class="btn" id="cnew">Slumpa om</button></div>':'')+'<button class="x" id="cx" aria-label="Stäng">✕</button>'+(cur===0?'<p class="wait">Tryck till höger för nästa →</p>':'');
+  if(cur===shown)return;
+  shown=cur;clearT();rev=null;
+  const st=S[cur],c=st.fin?['#111111','#ffffff','#ffe14d']:PAL[cur%PAL.length],el=$('cer');
+  el.style.setProperty('--sb',c[0]);el.style.setProperty('--si',c[1]);el.style.setProperty('--sa',c[2]);
+  $('bars').innerHTML=S.map((_,j)=>`<i class="${j<=cur?'d':''}"></i>`).join('');
+  $('shp').innerHTML=shapes(cur,c);
+  $('sl').innerHTML=st.me?mySlide():st.h;
+  if(st.fin){rev={rk:st.rk,n:0};timers.push(setTimeout(revNext,1800))}
+}
+function go(d){
+  if(d>0&&rev&&rev.n<rev.rk.length){revNext();return}
+  const S=slides();const n=Math.max(0,Math.min(cur+d,S.length-1));if(n!==cur){cur=n;renderCer()}
+}
+function simulate(){
+  const n=names().length,R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const q=Array.from({length:n},()=>R()),qg=q.map(x=>Object.fromEntries(G.map(g=>[g.g,cl(x+(R()-.5)*.9,0,1)]))),aad=q.map(()=>40+R()*55),kr=q.map(()=>Math.round((149+R()*140)/5)*5),tmp=q.map(()=>1+R()*12);
+  const V={};
+  ['Du','Lisa','Ahmed','Sara','Johan (kom sent)','Emma (kom sent)'].forEach((nick,j)=>{
+    const kind=(R()-.5)*1.6,s={};
+    for(let i=0;i<n;i++){const r={};
+      for(const p of P)r[p.k]=p.t==='r5'?cl(Math.round(1+4*qg[i][p.g]+kind+(R()-.5)*2),1,5):p.t==='pct'?cl(Math.round((aad[i]+(R()-.5)*20)/5)*5,0,100):p.t==='kr'?kr[i]:cl(Math.round((tmp[i]+(R()-.5)*2)*2)/2,-5,20);
+      s['r'+i]=(j===4&&i<1)||(j===5&&i<2)?{skip:true}:r}
+    V[j===0?(me||'sim0'):'sim'+j]={nick,s,u:n-1};
+  });
+  const re=!!SIM;SIM={votes:V};if(!re)cur=0;shown=-1;renderCer();
+}
+function render(){if(!cfg)return;if(sel>=names().length)sel=0;renderStops();renderRate();renderJudges();renderOwner();renderCer()}
+
+/* ---------- saving ---------- */
+function queueSave(){dirty=true;clearTimeout(saveT);saveT=setTimeout(save,500)}
+async function save(){
+  if(!db||!me||!mineLoaded||saving)return;
+  saving=true;dirty=false;
+  try{await db.doc('votes/'+me).set({nick:mine.nick,s:mine.s,u:mine.u||0})}catch(e){status('Kunde inte spara: '+(e.message||e))}
+  saving=false;if(dirty)queueSave();
+}
+async function setCfg(patch){try{await db.doc('config/event').update(patch)}catch(e){status('Kunde inte spara: '+(e.message||e))}}
+
+$('stops').addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b||b.disabled)return;sel=+b.dataset.i;renderStops();renderRate()});
+$('rate').addEventListener('click',e=>{
+  const b=e.target.closest('.scale button');if(b){setVal(b.dataset.k,+b.dataset.v);return}
+  const id=e.target.id;
+  if(id==='ren'){renaming=true;renderRate();$('rn')?.focus();return}
+  if(id==='rnc'){renaming=false;renderRate();return}
+  if(id==='rns'){const v=$('rn').value.trim();if(v){const a=[...names()];a[sel]=v;setCfg({restaurants:a})}renaming=false;renderRate();return}
+  if(id==='gonext'){sel++;renderStops();renderRate();scrollTo({top:0,behavior:'smooth'});return}
+  if((id==='skipb'||id==='unskip')&&!locked()&&mineLoaded){
+    if(id==='unskip'){mine.s['r'+sel]={};queueSave();renderStops();renderRate();renderJudges();return}
+    mine.s['r'+sel]={skip:true};if(sel<names().length-1){mine.u=Math.max(mine.u||0,sel+1);sel=mine.u}
+    queueSave();renderStops();renderRate();renderJudges();scrollTo({top:0,behavior:'smooth'});return}
+  if(id!=='nbtn'||locked()||!mineLoaded)return;
+  const r=mine.s['r'+sel]||{};if(!P.every(p=>ok(r[p.k]))||sel>=names().length-1)return;
+  mine.u=Math.max(mine.u||0,sel+1);sel=mine.u;queueSave();renderStops();renderRate();renderJudges();scrollTo({top:0,behavior:'smooth'})});
+$('rate').addEventListener('keydown',e=>{if(e.target.id==='rn'&&e.key==='Enter')$('rns').click()});
+$('rate').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;setVal(t.dataset.k,t.value===''?null:+t.value)});
+$('nick').addEventListener('input',e=>{mine.nick=e.target.value.trim();renderJudges();if(mineLoaded)queueSave()});
+$('names').addEventListener('change',e=>{const t=e.target;if(!t.dataset.i)return;const a=[...names()];a[+t.dataset.i]=t.value.trim()||`Restaurang ${+t.dataset.i+1}`;setCfg({restaurants:a})});
+$('start').addEventListener('click',()=>setCfg({stage:1}));
+$('stopw').addEventListener('click',()=>setCfg({stage:-1}));
+$('autow').addEventListener('click',()=>setCfg({stage:0}));
+$('jn').addEventListener('change',e=>{const n=Math.round(+e.target.value);setCfg({judges:n>0?n:0})});
+$('simb').addEventListener('click',()=>{SIM=null;simulate()});
+$('wbtn').addEventListener('click',()=>{closed=false;cur=0;shown=-1;renderCer()});
+$('cer').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(b){if(b.id==='cx'){if(SIM){SIM=null;shown=-1;render()}else{closed=true;renderCer()}}if(b.id==='cnew')simulate();return}
+  go(e.clientX<innerWidth*.3?-1:1)});
+addEventListener('keydown',e=>{if($('cer').classList.contains('hide'))return;if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')$('cx')?.click()});
+addEventListener('hashchange',setView);
+
+(async()=>{
+  db=await claude.use('db');user=await claude.use('user');
+  if(!db){status('Logga in på claude.ai för att vara med och rösta.');return}
+  me=user?await user.id():null;isOwner=user?((await user.isOwner())??false):false;
+  setView();
+  if(!me&&!admin())status('Kunde inte se vem du är – du kan titta men inte rösta.');
+  const t=setTimeout(()=>{if(!cfg)status('Får inget svar från servern. Kolla uppkopplingen.')},10000);
+  db.collection('config').onSnapshot(s=>{
+    const d=s.docs.find(x=>x.id==='event');
+    if(!d){if(!s.metadata?.fromCache){clearTimeout(t);status('Arrangören har inte satt upp kvällen än.')}return}
+    clearTimeout(t);cfg=d.data();
+    status('');
+    render();
+  },e=>status('Kunde inte läsa: '+(e.message||e)));
+  db.collection('votes').onSnapshot(s=>{
+    votes={};for(const d of s.docs)votes[d.id]=d.data();
+    if(!mineLoaded&&!s.metadata?.fromCache){mineLoaded=true;const v=votes[me];
+      if(v){const typed=mine.nick;mine={nick:v.nick||'',s:JSON.parse(JSON.stringify(v.s||{})),u:v.u||0};if(typed&&!v.nick)mine.nick=typed}
+      sel=unl();rateKey='';
+      if(document.activeElement!==$('nick'))$('nick').value=mine.nick;
+      if(dirty)queueSave()}
+    if(!s.metadata?.fromCache&&!window.__vseen){window.__vseen=1;shown=-1}
+    render();
+  },e=>status('Kunde inte läsa betyg: '+(e.message||e)));
+})();
+}
+</script>
+</body>
+</html>
