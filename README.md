@@ -2,7 +2,7 @@
 
 Mobilwebbapp där kompisgänget betygsätter fem schnitzelställen under en kväll och avslutar med en prisutdelning i stories-format ("Schnitzel Wrapped").
 
-- Kompisar öppnar länken och loggas in anonymt – inget konto behövs.
+- Kompisar öppnar länken, loggas in anonymt (inget konto) och väljer vilken karaktär de är.
 - Arrangören öppnar `/#admin` och loggar in med Google.
 - Vite + TypeScript, Firebase Firestore (realtid) + Authentication. Sidan ligger på GitHub Pages: <https://viktorvol.github.io/schnitzelrundan/> (admin: `…/schnitzelrundan/#admin`).
 
@@ -60,7 +60,8 @@ Alternativ hosting: `firebase.json` är fortfarande uppsatt för Firebase Hostin
 
 ## Under kvällen
 
-- Alla som skriver in sitt namn (eller betygsätter något) räknas som domare. Wrapped öppnas automatiskt hos alla när samtliga domare är klara (minst 2). Den som bara skrivit sitt namn räknas alltså också – kommer någon sent kan de hoppa över de ställen de missat.
+- Alla som väljer en karaktär (eller betygsätter något) räknas som domare. Karaktärerna ändras, läggs till och tas bort i adminpanelen (sparas i `config/event.characters`); standardlistan finns i `src/characters.ts`. Gamla/testdomare tas bort med ✕ i domarpanelen (bara admin).
+- Wrapped öppnas automatiskt hos alla när samtliga domare är klara (minst 2). Den som bara skrivit sitt namn räknas alltså också – kommer någon sent kan de hoppa över de ställen de missat.
 - "Starta Wrapped för alla nu" tvingar fram prisutdelningen; "Stäng Wrapped" och "Tillbaka till automatiskt" finns också.
 - "✎ Byt namn" på betygskortet byter namn på ett stopp mitt i kvällen. Betygen ligger kvar.
 - "Förhandsvisa med simulerade betyg" visar Wrapped med påhittad data – bara hos admin, inget skrivs till databasen.

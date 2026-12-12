@@ -120,7 +120,7 @@ Ett reglage räknas som **ej ifyllt** tills användaren har rört det. Visa det 
 ## 6. Flöden
 
 ### Röstning (alla, även admin)
-- Namnfält överst ("Ditt namn"). Sparas i `votes/{uid}.nick`.
+- Onboarding: man väljer vilken karaktär man är (`src/characters.ts`, redigerbara av admin i `config/event.characters`). Karaktärens id sparas i `votes/{uid}.nick`. En karaktär kan bara väljas av en person.
 - Stoppraden visar 5 stopp. Stopp efter `u` visas som "Stopp N · ???" med hänglås och är inte klickbara. **Namnet på nästa restaurang får inte synas förrän nuvarande är betygsatt eller överhoppat.**
 - Betygskortet visar restaurangnamnet, tre grupprubriker och kategorierna, räknaren "x av 13 betyg" och knappen **"Klar! Visa nästa ställe →"**, som bara är aktiv när alla 13 fält är ifyllda. Knappen sätter `u = sel+1` och byter till det stoppet.
 - **Hoppa över:** knappen "Hoppa över det här stället" sätter `rN = {skip:true}` och låser upp nästa. Ett överhoppat stopp visar texten "Du hoppade över det här stället" och knapparna "Betygsätt ändå" (nollställer `rN = {}`) och "Till nästa ställe →". För den som kommer sent: de börjar på stopp 1 och hoppar över tills de är ikapp.

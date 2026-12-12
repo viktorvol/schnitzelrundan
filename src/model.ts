@@ -6,7 +6,8 @@ export interface Group { g: string; w: string; ps: Param[] }
 export type Rating = { skip?: boolean } & { [k: string]: number | boolean | undefined };
 export interface Vote { nick?: string; u?: number; s?: Record<string, Rating> }
 export type Votes = Record<string, Vote>;
-export interface Config { restaurants: string[]; stage: number }
+export interface Character { id: string; name: string; title: string; who?: string; emoji: string }
+export interface Config { restaurants: string[]; stage: number; characters?: Character[] }
 
 type ParamDef = { k: string; n: string; t?: Kind; d?: string };
 const DEF: { g: string; w: string; ps: ParamDef[] }[] = [

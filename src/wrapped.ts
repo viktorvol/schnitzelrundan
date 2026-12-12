@@ -1,7 +1,7 @@
 // Schnitzel Wrapped: korten, avslöjandet av topplistan och simuleringen.
 import {
   G, P, ok, avg, sd, fmt, fp, unit, hasVote, results, categoryWinner, valuePerHundred, r5Values, myDiff,
-  type Votes, type Vote, type Result,
+  type Votes, type Vote, type Result, type Character,
 } from './model';
 import { esc, $ } from './dom';
 
@@ -16,6 +16,9 @@ export interface WrappedCtx {
   votes(): Votes;
   me(): string | null;
   isOpen(): boolean;
+  /** Visningsnamn för en domare (karaktärens namn). */
+  label(nick?: string): string;
+  characters(): Character[];
   /** Anropas när simuleringen stängs så att resten av sidan kan ritas om. */
   onSimClose(): void;
 }
@@ -77,7 +80,7 @@ function slides(): Slide[] {
   if (sp[0] && sp[0].s > 0)
     out.push({ h: `<p class="sk">Kvällens mest splittrade schnitzel</p><h2 class="sbig m">${esc(sp[0].name)}</h2><p class="ssub">Någon gav <span class="acc">${fp(Math.min(...sp[0].jx))}</span>. Någon annan gav <span class="acc">${fp(Math.max(...sp[0].jx))}</span>. Ni får prata ut om det.</p>` });
 
-  const J = V.map(v => { const xs = r5Values(v); return { n: v.nick || 'Namnlös', v: xs.length ? avg(xs) : null }; })
+  const J = V.map(v => { const xs = r5Values(v); return { n: ctx.label(v.nick), v: xs.length ? avg(xs) : null }; })
     .filter((j): j is { n: string; v: number } => j.v != null).sort((a, c) => c.v - a.v);
   if (J.length > 1)
     out.push({ h: `<p class="sk">Domarna</p><h2 class="sbig m">${esc(J[0].n)}</h2><p class="ssub">Kvällens snällaste – <span class="acc">${fmt(J[0].v)} av 5</span> i snitt. Hårdast var ${esc(J[J.length - 1].n)} med ${fmt(J[J.length - 1].v)}.</p>${lst(J.map(j => ({ n: j.n, lab: fmt(j.v), w: j.v * 20 })), false)}` });
@@ -98,7 +101,7 @@ function mySlide(): string {
   const t = d.mood === 'in' ? 'Du låg helt i linje med gänget.'
     : d.mood === 'more' ? `Du gav <span class="acc">${fp(d.diff)}</span> mer än gänget i snitt. Generöst.`
     : `Du gav <span class="acc">${fp(-d.diff)}</span> mindre än gänget i snitt. Hård men rättvis?`;
-  return `<p class="sk">Din kväll${mv?.nick ? ', ' + esc(mv.nick) : ''}</p><p class="ssub" style="margin:0 0 6px">Din favorit var</p><h2 class="sbig m">${esc(d.fav.n)}</h2><p class="ssub">${t}</p>`;
+  return `<p class="sk">Din kväll${mv?.nick ? ', ' + esc(ctx.label(mv.nick)) : ''}</p><p class="ssub" style="margin:0 0 6px">Din favorit var</p><h2 class="sbig m">${esc(d.fav.n)}</h2><p class="ssub">${t}</p>`;
 }
 
 function shapes(i: number, c: string[]) {
@@ -184,7 +187,11 @@ export function simulate() {
   const kr = q.map(() => Math.round((149 + R() * 140) / 5) * 5);
   const tmp = q.map(() => 1 + R() * 12);
   const V: Votes = {};
-  ['Du', 'Lisa', 'Ahmed', 'Sara', 'Johan (kom sent)', 'Emma (kom sent)'].forEach((nick, j) => {
+  // Domarna i simuleringen är kvällens karaktärer (du själv först). De två sista "kom sent" och hoppar över stopp 1 resp. 1–2.
+  const myNick = (ctx.me() && ctx.votes()[ctx.me()!]?.nick) || '';
+  const others = ctx.characters().map(c => c.id).filter(id => id !== myNick);
+  const sim = [myNick || 'Du', ...others, 'Lisa', 'Ahmed', 'Sara'].slice(0, Math.max(3, others.length + 1));
+  sim.forEach((nick, j) => {
     const kind = (R() - .5) * 1.6;
     const s: Vote['s'] = {};
     for (let i = 0; i < n; i++) {
@@ -194,7 +201,8 @@ export function simulate() {
           : p.t === 'pct' ? cl(Math.round((aad[i] + (R() - .5) * 20) / 5) * 5, 0, 100)
           : p.t === 'kr' ? kr[i]
           : cl(Math.round((tmp[i] + (R() - .5) * 2) * 2) / 2, -5, 20);
-      s['r' + i] = (j === 4 && i < 1) || (j === 5 && i < 2) ? { skip: true } : r;
+      const late = sim.length - 1 - j;
+      s['r' + i] = (late === 1 && i < 1) || (late === 0 && i < 2) ? { skip: true } : r;
     }
     V[j === 0 ? (ctx.me() || 'sim0') : 'sim' + j] = { nick, s, u: n - 1 };
   });

@@ -81,6 +81,7 @@ export const db = {
     return {
       set: (data: DocumentData) => setDoc(ref, data),
       update: (data: DocumentData) => updateDoc(ref, data),
+      delete: () => deleteDoc(ref),
       /** Läser direkt från servern, aldrig från cache. */
       getFromServer: async () => { const s = await getDocFromServer(ref); return s.exists() ? s.data() : null; },
     };
